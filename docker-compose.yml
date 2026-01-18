@@ -1,0 +1,25 @@
+services:
+  paroli-server:
+    build:
+      context: /root/paroli-server
+      dockerfile: Dockerfile
+    pull_policy: never
+    image: paroli-server:latest
+    container_name: paroli-server
+    privileged: true
+    volumes:
+      - /docker/paroli-server/models:/models:ro
+    ports:
+      - "127.0.0.1:8848:8848"
+    environment:
+      ENCODER_FILE: /models/encoder.onnx
+      DECODER_FILE: /models/decoder.rknn
+      CONFIG_FILE: /models/config.json
+      SERVER_IP: 0.0.0.0
+      SERVER_PORT: 8848
+      DEBUG: 0
+    restart: unless-stopped
+    mem_limit: 256M
+    memswap_limit: 256M
+    # CPU affinity - bind to cores 4-7 as recommended for RK3588
+    cpuset: "4-7"
